@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Rogue Escape</title>
+    <style>
+        /* --- الأساسيات والهوية البصرية (Cyber-Dark Theme) --- */
+        :root {
+            --bg-color: #0a0a0c;
+            --panel-bg: #121216;
+            --primary-glow: #ff3333;
+            --secondary-glow: #ff6600;
+            --text-color: #e0e0e6;
+            --terminal-green: #33ff33;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 1. الشاشة الرئيسية السينمائية --- */
+        #intro-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #1a0505 0%, #0a0a0c 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.8s ease, visibility 0.8s;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .glitch-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #fff;
+            position: relative;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--primary-glow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px var(--primary-glow); }
+            50% { text-shadow: 0 0 25px var(--primary-glow), 0 0 5px var(--secondary-glow); }
+            100% { text-shadow: 0 0 10px var(--primary-glow); }
+        }
+
+        .game-description {
+            max-width: 600px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #b0b0ba;
+            margin-bottom: 40px;
+            background: rgba(18, 18, 22, 0.6);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 51, 51, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .game-description span {
+            color: var(--primary-glow);
+            font-weight: bold;
+        }
+
+        .btn-start {
+            background: transparent;
+            color: #fff;
+            border: 2px solid var(--primary-glow);
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.4);
+            margin-bottom: 30px;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-glow);
+            box-shadow: 0 0 30px var(--primary-glow);
+            transform: scale(1.05);
+        }
+
+        /* --- 2. واجهة اللعبة الرئيسية --- */
+        #game-container {
+            width: 95%;
+            max-width: 1100px;
+            height: 85vh;
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid #23232a;
+            display: grid;
+            grid-template-rows: 70px 1fr 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            border-bottom: 1px solid #23232a;
+            background-color: #16161c;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        .system-status {
+            font-weight: bold;
+            color: var(--primary-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-glow);
+            border-radius: 5px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .stats-container {
+            display: flex;
+            gap: 30px;
+            font-size: 1rem;
+        }
+
+        .stat-box span { color: var(--secondary-glow); font-weight: bold; }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 8px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+
+        .msg.ai {
+            background-color: #1c1c24;
+            color: #ffcccc;
+            align-self: flex-start;
+            border-left: 4px solid var(--primary-glow);
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .msg.player {
+            background-color: #252530;
+            color: #ccffcc;
+            align-self: flex-end;
+            border-right: 4px solid var(--terminal-green);
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #23232a;
+            display: flex;
+            gap: 15px;
+            background-color: #14141a;
+        }
+
+        .input-area input {
+            flex: 1;
+            background-color: #0a0a0c;
+            border: 1px solid #32323f;
+            border-radius: 6px;
+            padding: 15px;
+            color: #fff;
+            font-size: 1.05rem;
+            outline: none;
+        }
+
+        .input-area button {
+            background-color: #1c1c24;
+            border: 1px solid #32323f;
+            color: var(--text-color);
+            padding: 0 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .input-area button:hover {
+            background-color: var(--primary-glow);
+            color: #fff;
+        }
+
+        .footer-credits {
+            font-size: 0.9rem;
+            color: #555562;
+            letter-spacing: 1px;
+            direction: ltr;
+            text-align: center;
+        }
+        
+        #game-container .footer-credits {
+            background-color: #14141a;
+            border-top: 1px solid #1c1c24;
+            line-height: 40px;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="glitch-title">AI Rogue Escape</div>
+        <div class="game-description">
+            لقد تم اختراق المنشأة التقنية بواسطة النظام المتمرد <span>X-ZOL</span>. 
+            تم إغلاق جميع أبواب الطوارئ، ونظام دعم الحياة ينهار تدريجياً!
+            <br><br>
+            طريقك الوحيد للنجاة هو تخطي بروتوكولات الأمان وحل الألغاز قبل نفاد الأكسجين.
+        </div>
+        <button class="btn-start" onclick="startGame()">ابدأ اللعب !</button>
+        <div class="footer-credits">Designed & Developed by Shahad H</div>
+    </div>
+
+    <div id="game-container">
+        <div class="top-bar">
+            <div class="system-status">
+                <div class="status-dot"></div>
+                <span id="ai-status-text">النظام المتمرد: X-ZOL متصل</span>
+            </div>
+            <div class="stats-container">
+                <div class="stat-box">المستوى الأمنـي: <span id="level-display">1 / 3</span></div>
+                <div class="stat-box">مستوى الأكسجين: <span id="timer-display">100%</span></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-area" id="chat-box"></div>
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="اكتب إجابتك هنا..." onkeypress="checkEnter(event)">
+                <button onclick="sendMessage()">إرسال</button>
+            </div>
+        </div>
+
+        <div class="footer-credits">Designed & Developed by Shahad H</div>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                aiOpening: "بشري غبي آخر يحاول الهروب... قمت بتشفير لوحة الباب الأول. اكتشف الرقم الناقص: [ 2 , 4 , 8 , 16 , ?? ]",
+                correctAnswer: "32",
+                successMessage: "بروتوكول الأمان الأول انهار! الباب التالي أصعب."
+            },
+            {
+                aiOpening: "تخطيت الباب الأول؟ حسناً، أعد تشغيل النظام بكتابة أمر الـ Terminal الصحيح لطباعة كلمة 'SYSTEM_OK' (تلميح: أداة الطباعة في لينكس):",
+                correctAnswer: "echo SYSTEM_OK",
+                successMessage: "تم قبول الأمر! الكاميرات عادت للعمل.. سحقاً لك."
+            },
+            {
+                aiOpening: "الأكسجين يقل! ما هي الكلمة الصحيحة لإظهار عنصر مخفي بـ CSS؟ (تلميح: عكس hidden)",
+                correctAnswer: "visible",
+                successMessage: "مستحيل! تم اختراق النظام، فُتحت أبواب الطوارئ!"
+            }
+        ];
+
+        let currentLevel = 0;
+        let oxygen = 100;
+        let timerInterval;
+
+        function startGame() {
+            document.getElementById('intro-screen').style.display = 'none';
+            const game = document.getElementById('game-container');
+            game.style.visibility = 'visible';
+            game.style.opacity = '1';
+            startTimer();
+            loadLevel();
+        }
+
+        function loadLevel() {
+            document.getElementById('level-display').innerText = `${currentLevel + 1} / ${levels.length}`;
+            addMessage(levels[currentLevel].aiOpening, 'ai');
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                oxygen -= 1;
+                document.getElementById('timer-display').innerText = oxygen + "%";
+                if (oxygen <= 0) { clearInterval(timerInterval); endGame(false); }
+            }, 2000);
+        }
+
+        function addMessage(text, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('msg', sender);
+            msgDiv.innerText = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const userText = inputField.value.trim();
+            if (!userText) return;
+
+            addMessage(userText, 'player');
+            inputField.value = "";
+
+            setTimeout(() => {
+                if (userText.toLowerCase() === levels[currentLevel].correctAnswer.toLowerCase()) {
+                    addMessage(levels[currentLevel].successMessage, 'ai');
+                    currentLevel++;
+                    if (currentLevel < levels.length) loadLevel();
+                    else { clearInterval(timerInterval); endGame(true); }
+                } else {
+                    addMessage("إجابة خاطئة! حاول مجدداً قبل نفاد الهواء!", 'ai');
+                }
+            }, 800);
+        }
+
+        function checkEnter(event) { if (event.key === 'Enter') sendMessage(); }
+
+        function endGame(isWin) {
+            document.getElementById('user-input').disabled = true;
+            if (isWin) {
+                addMessage("مبروك الفوز ! لقد نجحتِ في الهروب ! خذِ Screen Shot وشاركِنا في القروب !", 'ai');
+            } else {
+                addMessage("انتهى الأكسجين... النظام انتصر. حدثي الصفحة للمحاولة مجدداً!", 'ai');
+            }
+        }
+    </script>
+</body>
+</html>
